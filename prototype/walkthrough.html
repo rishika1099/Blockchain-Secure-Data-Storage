@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blockchain Lab | Healthcare record storage</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f7fc;--paper:white;--ink:#171933;--muted:#606781;--line:#e1e4f0;--accent:#623cec;--tint:#f0edff;--good:#10725a;--mint:#e2f8ef;--bad:#bd3556}
+body.dark{--bg:#101122;--paper:#1a1c33;--ink:#f6f6ff;--muted:#b2b8d4;--line:#333752;--accent:#b3a0ff;--tint:#332d58;--mint:#153e39;--good:#78eccb;--bad:#ff9bad;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+main,.bar{width:min(1140px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,.row,nav,.tools,.brand,button,a,.paneltop{display:flex;align-items:center;gap:10px}
+.bar,.row,.paneltop{justify-content:space-between}
+.bar{height:72px}
+.brand{font-size:19px;font-weight:730;letter-spacing:-.6px}
+.logo{background:#653eef;color:white;width:36px;height:36px;display:grid;place-items:center;border-radius:11px}
+.icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo svg{width:25px;height:25px}
+button,select,a{font-family:inherit;font-size:14px;font-weight:550;cursor:pointer;border:1px solid var(--line);background:var(--paper);color:inherit;border-radius:10px;padding:0 16px;height:42px;justify-content:center;text-decoration:none;transition:background .15s}
+button:hover,a:hover,select:hover{background:var(--tint);color:var(--accent)}
+button:disabled{opacity:.43;cursor:default}
+nav{height:100%}
+nav button,.bar a{border:0;color:var(--muted)}
+nav button{height:100%;border-bottom:3px solid transparent;border-radius:0;padding-top:3px}
+nav button[aria-pressed=true]{color:var(--accent);border-color:currentColor}
+.square{width:42px;padding:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.2;letter-spacing:-1.5px;margin-bottom:7px}
+h2{font-size:25px;letter-spacing:-.8px;line-height:1.25}
+h3{font-size:17px;letter-spacing:-.35px}
+p,small,dt{color:var(--muted)}
+.intro{margin:34px 0 26px;align-items:end}
+select{padding:0 12px;max-width:100%}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:17px;box-shadow:0 3px 7px #17193304}
+.rail{display:flex;padding:21px 9px 18px}
+.rail button{position:relative;flex:1;flex-direction:column;background:none;border:0;gap:7px;color:var(--muted);height:auto;padding:0;font-size:13px}
+.rail button+button:before{content:"";position:absolute;right:calc(50% + 23px);width:calc(100% - 46px);height:2px;top:16px;background:var(--line)}
+.rail span{display:grid;place-items:center;border-radius:50%;width:34px;height:34px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.rail button:hover,.rail button.active,.rail button.done{color:var(--accent)}
+.active span,.primary{background:#643df1!important;color:white;border-color:#643df1!important;box-shadow:0 3px 8px #623cec22}
+.active span{outline:4px solid var(--tint)}
+.done span{background:var(--tint);border-color:transparent}
+.rail button.done:before,.rail button.active:before{background:var(--accent)}
+.primary:hover{background:#5023d9!important}
+.explain{margin:28px 0 21px}
+.explain p{margin-top:6px;max-width:750px}
+.eyebrow{font-size:11px;letter-spacing:1.55px;font-weight:750;color:var(--accent);margin-bottom:7px;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+article{min-width:0;overflow:hidden}
+.paneltop{padding:18px 24px;border-bottom:1px solid var(--line)}
+h3,.badge,footer span{display:flex;align-items:center;gap:9px}
+h3 .icon{color:var(--accent);width:21px;height:21px}
+.badge{font-size:12px;color:var(--accent);background:var(--tint);font-weight:600;padding:4px 10px;border-radius:20px;gap:6px}
+.badge:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.ok{color:var(--good);background:var(--mint)}
+dl{margin:0;padding:7px 24px 12px}
+dl div{display:grid;grid-template-columns:31% 1fr;gap:12px;padding:11px 0;font-size:14px}
+dl div+div{border-top:1px solid var(--line)}
+dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+code,pre,dt{font:13px/1.6 ui-monospace,Menlo,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:16px;border-radius:10px;margin:12px 0}
+.pad{padding:22px 24px}
+.stage{position:relative;background:radial-gradient(ellipse at 50% 48%,#33266a 0%,#181935 57%,#111329);color:white;display:flex;flex-direction:column;border:0;min-height:360px}
+.stage .paneltop{border:0}
+.stage h3 .icon{color:#b9a6ff}
+.stage .badge{background:#ffffff12;color:#d3caff}
+.scene{flex:1;position:relative;min-height:210px}
+.scene svg{position:absolute;width:100%;height:100%;inset:0}
+.float{animation:lift 4s ease-in-out infinite}
+@keyframes lift{50%{transform:translateY(-6px)}}
+.stage .caption{text-align:center;padding:8px 22px 26px}
+.caption p,.stage dt,.stage .pad p{font-size:14px;color:#bfc2e3;margin-top:5px}
+.stage pre{background:#090b2166;color:#dacfff;max-height:200px;overflow:auto}
+.stage dl div{border-color:#ffffff21}
+.stage button{background:#ffffff13;border-color:#ffffff33;color:white}
+.stage button:hover{background:#ffffff22}
+footer{display:flex;justify-content:space-between;align-items:center;color:var(--muted);padding:18px 0 30px;font-size:13px}
+footer button{font-size:13px;background:none;color:inherit;border:0;height:32px;padding:0}
+.good{color:var(--good)}.bad{color:var(--bad)}
+details{margin:12px 0;padding:18px}
+summary{cursor:pointer;font-weight:600}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td:nth-child(4){white-space:normal;min-width:230px}
+th{color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:900px){.intro,.explain{align-items:start;flex-direction:column;gap:16px}.bar{height:auto;flex-wrap:wrap;padding-top:12px}nav{order:3;width:100%;justify-content:center;height:46px}.grid{grid-template-columns:1fr}.rail{padding-inline:0}.rail button{font-size:12px}.intro{margin:22px 0}.explain{margin:20px 0}}
+@media(max-width:580px){.rail button{font-size:10px}.rail span{width:28px;height:28px}.rail button+button:before{top:13px;right:calc(50% + 15px);width:calc(100% - 30px)}nav button{padding:0 8px;font-size:13px}.bar a{padding:0 5px}.paneltop,.pad{padding:17px}dl{padding-inline:16px}dl div{font-size:13px;grid-template-columns:34% 1fr}dt{font-size:12px}footer{flex-wrap:wrap;gap:8px}.explain .tools{width:100%;justify-content:space-between}.stage{min-height:345px}.brand{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}}
+</style></head>
+<body>
+<header><div class="bar"><div class="brand"><span class="logo" data-icon="cube"></span>Blockchain Lab</div>
+<nav><button data-view="0"><i data-icon="play"></i>Walkthrough</button><button data-view="1"><i data-icon="code"></i>Pipeline</button><button data-view="2"><i data-icon="db"></i>Data</button></nav>
+<div class="tools"><a href="https://github.com/rishika1099/Blockchain-Secure-Data-Storage" target="_blank" rel="noopener">GitHub <i data-icon="link"></i></a><button class="square" id="theme" aria-label="Toggle dark mode" data-icon="moon"></button></div></div></header>
+<main>
+<section id="walk">
+<div class="row intro"><div><h1>Secure healthcare storage</h1><p>Follow a drug review from a CSV row to an encrypted block and back.</p></div>
+<div class="tools"><select id="record" aria-label="Sample record"></select><button class="square" id="reset" title="New session" aria-label="New session" data-icon="reset"></button></div></div>
+<div id="rail" class="rail box" role="group" aria-label="Jump to step"></div>
+<div class="row explain"><div aria-live="polite"><div id="number" class="eyebrow"></div><h2 id="title"></h2><p id="desc"></p></div>
+<div class="tools"><button id="back"><i data-icon="left"></i>Back</button><button class="primary" id="next"></button></div></div>
+<div class="grid" id="cards"></div>
+<footer><span><i data-icon="shield"></i>Synthetic data only · Runs locally</span><button id="source">View step in Python <i data-icon="code"></i></button></footer>
+</section>
+<section id="other" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const paths={cube:'M12 2 22 7.5V17L12 22 2 17V7.5Z M2 7.5 12 13 22 7.5 M12 13V22 M7 5 17 10',play:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M10 8 16 12 10 16Z',code:'M7 7 2 12 7 17 M17 7 22 12 17 17 M14 4 10 20',db:'M3 6a9 4 0 1 0 18 0 9 4 0 1 0-18 0 V18a9 4 0 0 0 18 0V6 M3 12a9 4 0 0 0 18 0',link:'M6 18 18 6 M6 6H18V18',moon:'M21 14A9.3 9.3 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z',reset:'M3 10A9 9 0 1 1 5 18 M3 4V10H9',left:'M20 12H4 M11 5 4 12 11 19',right:'M4 12H20 M13 5 20 12 13 19',shield:'M12 2 21 6V11Q21 18 12 22Q3 18 3 11V6Z M8 12 11 15 16 9',file:'M5 2H14L20 8V22H5Z M14 2V8H20 M9 12H16 M9 16H16',check:'M4 12 10 18 20 6'}
+const icon=k=>'<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-icon]').forEach(e=>{e.innerHTML=icon(e.dataset.icon);if(e.tagName==='I')e.replaceWith(e.firstChild)})
+const fields=['uniqueID','drugName','condition','review','rating','date','usefulCount']
+const samples=[
+['10482','Bupropion','Depression','I kept a daily journal and discussed my progress at each follow-up visit.','8','12-Mar-17','24'],
+['20715','Albuterol','Asthma','The inhaler fit in my bag. I used a reminder to track each refill.','9','05-Jun-16','12'],
+['31840','Melatonin','Insomnia','I tracked my sleep for two weeks. My notes showed mixed results.','6','19-Oct-15','7']]
+const steps=[
+['Record','Load a healthcare record','Choose a fictional review to see how the seven columns in drugs.csv fit into one block.'],
+['Keys','Generate a key pair','The writer signs with a private key. Anyone with the public key can check the signature.'],
+['Encrypt','Encrypt the review','The notebook converts the entire row to text, then encrypts it before adding it to the chain.'],
+['Mine','Find a valid proof','Try successive integers until the SHA-256 hash of the difference of squares starts with four zeros.'],
+['Append','Link the new block','Block 2 stores the hash of the genesis block, the encrypted row, its proof and a signature.'],
+['Verify','Test what the signature covers','Change the ciphertext or the signature and compare the results. The notebook signs only the word “Authorised”.'],
+['Restore','Rebuild the DataFrame','Skip the genesis block, decrypt the record and split each line into a column name and value.']]
+const art=`<div class="scene"><svg aria-hidden="true" viewBox="0 0 540 240" overflow="visible">
+<defs>
+<pattern id="grid" width="70" height="36" patternUnits="userSpaceOnUse"><path d="M0 0 70 36M70 0 0 36" stroke="#9783ff" opacity=".16"/></pattern>
+<linearGradient id="lid" x2="1" y2="1"><stop stop-color="#eeeaff"/><stop offset=".5" stop-color="#ab93ff"/><stop offset="1" stop-color="#7953ff"/></linearGradient>
+<linearGradient id="side" x2=".3" y2="1"><stop stop-color="#ab90ff"/><stop offset="1" stop-color="#6234f4"/></linearGradient>
+<linearGradient id="edge" x2="1" y2=".5"><stop stop-color="#341d9d"/><stop offset="1" stop-color="#8152ff"/></linearGradient>
+<filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+<g id="base" stroke="#8e77ff" stroke-linejoin="round"><path fill="#392590" d="M163 157 270 102 377 157V170L270 225 163 170Z"/><path fill="#312464" d="M163 157 270 102 377 157 270 212Z"/></g>
+</defs>
+<rect x="-70" y="30" width="680" height="209" fill="url(#grid)"/>
+<g stroke="#886bff" fill="none"><path d="M-20 108 79 159H122L199 199M561 95 407 174H345M-20 188 93 130 190 130M350 132 442 85H560M83 235 162 194H199M337 185 422 228H520"/>
+<path stroke-dasharray="4 6" d="M85 35 192 90M340 85 460 23M386 142 558 230M164 136 10 57"/></g>
+${[[79,159],[93,130],[442,85],[407,174],[162,194],[422,228],[117,51],[470,142],[377,39],[191,22],[33,105],[511,190]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#7953ff" filter="url(#glow)"/><circle cx="${x}" cy="${y}" r="3" fill="#dfdaff"/>`).join('')}
+<use href="#base" y="7"/><use href="#base" y="-8"/>
+<path d="M172 157 270 207 368 157" fill="none" stroke="#cfc1ff" stroke-width="3"/>
+<ellipse cx="270" cy="151" rx="77" ry="33" fill="#875aff" filter="url(#glow)"/>
+<g class="float" stroke="#d1c8ff" stroke-width="1.5" stroke-linejoin="round">
+<path fill="url(#side)" d="M196 54 270 92V174L196 136Z"/>
+<path fill="url(#edge)" d="M270 92 344 54V136L270 174Z"/>
+<path fill="url(#lid)" d="M196 54 270 16 344 54 270 92Z"/>
+<path fill="none" opacity=".5" d="M210 54 270 24 330 54 270 84Z"/>
+<g transform="translate(215 82) skewY(27)" stroke="white"><path d="M8 17V9a10 10 0 0 1 20 0V17" fill="none" stroke-width="5"/><rect y="15" width="36" height="28" rx="5" fill="white"/><path stroke="#8254fe" stroke-width="4" d="M18 26V35"/><circle fill="#8254fe" stroke="none" cx="18" cy="26" r="4"/></g>
+<path d="M288 99 327 79M288 110 320 94M288 121 327 101M288 132 309 121" stroke-width="4" opacity=".48" stroke-linecap="round"/>
+</g></svg></div>`
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const list=o=>'<dl>'+Object.entries(o).map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')+'</dl>'
+const panel=(name,tag,body,dark=false)=>`<article class="box ${dark?'stage':''}"><div class="paneltop"><h3>${icon(dark?'cube':'file')}${name}</h3><span class="badge ${dark?'':'ok'}">${tag}</span></div>${body}</article>`
+const pad=s=>'<div class="pad">'+s+'</div>', pre=s=>'<pre>'+esc(s)+'</pre>'
+const bytes=s=>new TextEncoder().encode(s),hex=a=>Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,'0')).join('')
+const hash=async s=>hex(await crypto.subtle.digest('SHA-256',bytes(s)))
+const alg={name:'ECDSA',hash:'SHA-256'},message=bytes('Authorised')
+async function create(row){
+ const c=crypto.subtle
+ const keys=await c.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify'])
+ const pub=hex(await c.exportKey('raw',keys.publicKey))
+ const key=await c.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12)),aes={name:'AES-GCM',iv}
+ const plain=row.map((v,i)=>fields[i].padEnd(14)+v).join('\n')
+ const data=new Uint8Array(await c.encrypt(aes,key,bytes(plain)))
+ const sign=async()=>new Uint8Array(await c.sign(alg,keys.privateKey,message))
+ const genesis={data:'Genesis Block',index:1,previous_hash:'0',proof:1,signature:hex(await sign()),timestamp:new Date().toISOString()}
+ const prev=await hash(JSON.stringify(genesis)),sig=await sign(),time=new Date().toISOString()
+ async function check(mode){
+ const payload=data.slice(),signature=sig.slice()
+ if(mode===1)payload[0]^=1
+ if(mode===2)signature[0]^=1
+ const valid=await c.verify(alg,keys.publicKey,signature,message)
+ let recovered=null
+ if(valid)try{recovered=new TextDecoder().decode(await c.decrypt(aes,key,payload))}catch{}
+ return {valid,recovered,payload,signature}
+ }
+ return {pub,plain,data,iv,prev,time,check}
+}
+let step=0,view=0,index=0,mode=0,trial=533,session,version=0
+function restart(){
+ step=mode=0;trial=533
+ $('record').value=index
+ session=create(samples[index]).catch(()=>null)
+ render()
+}
+function go(n){step=n;render()}
+function show(n){view=n;render();window.scrollTo(0,0)}
+async function render(){
+ const ticket=++version
+ document.querySelectorAll('[data-view]').forEach((b,i)=>b.setAttribute('aria-pressed',i===view))
+ $('walk').hidden=!!view;$('other').hidden=!view
+ if(view)return secondary()
+ $('rail').innerHTML=steps.map(([s],i)=>`<button class="${i===step?'active':i<step?'done':''}" ${i===step?'aria-current="step"':''} data-step="${i}"><span>${i<step?icon('check'):i+1}</span>${s}</button>`).join('')
+ $('number').textContent='Step '+(step+1)+' of 7'
+ $('title').textContent=steps[step][1];$('desc').textContent=steps[step][2]
+ $('back').disabled=!step
+ $('next').innerHTML=step===6?'Start over '+icon('reset'):'Next step '+icon('right')
+ const row=samples[index],record=list(Object.fromEntries(fields.map((k,i)=>[k,row[i]])))
+ const put=(...parts)=>{if(ticket===version)$('cards').innerHTML=parts.join('')}
+ if(!step)return put(panel('Source record','Plaintext',record),panel('Blockchain','Genesis block',art+'<div class="caption"><h3 style="justify-content:center">One block on the chain</h3><p>The genesis block is the starting point for this record.</p></div>',true))
+ const s=await session
+ if(ticket!==version)return
+ if(!s)return put(panel('Web Crypto unavailable','Offline',pad('Open this file directly in a current browser or use HTTPS.')))
+ const result=await s.check(mode)
+ const {signature,payload,valid,recovered}=result
+ const cipher=hex(payload)
+ if(step===1)put(panel('Private material','Local',list({'Signing key':'ECDSA · P-256','Record key':'AES-GCM · 256 bits','Lifetime':'Until you reset or switch records'})+pad('<p>The notebook uses SECP256k1 and passes the private key hex to cryptocode. This browser demo uses two separate keys.</p>')),panel('Public key','Shareable',pad('<p>Encoded public point in hexadecimal</p>'+pre(s.pub)+'<p>Start a new session to generate a different pair.</p>'),true))
+ if(step===2)put(panel('Serialized row','Text',pad(pre(s.plain))),panel('Encrypted row','AES-GCM',pad('<p>Ciphertext and authentication tag</p>'+pre(hex(s.data))+'<p>Initialization vector</p>'+pre(hex(s.iv))),true))
+ if(step===3){
+ const digest=await hash(String(trial**2-1))
+ put(panel('Proof of work','SHA-256',pad('<p>Previous proof = 1. Move the slider to test a candidate or jump to the first match.</p>'+pre(trial+'² - 1² = '+(trial**2-1))+`<input style="width:100%;accent-color:#653eef" aria-label="Candidate proof" type="range" min="1" max="533" value="${trial}" onchange="trial=+this.value;render()"><br><br><div class="tools"><button onclick="trial=1;render()">Try 1</button><button class="primary" onclick="trial=533;render()">First match</button></div>`)),panel('Candidate hash',digest.startsWith('0000')?'Valid proof':'Try again',pad(pre(digest)+'<p>'+(trial===533?'533 is the first match. Block 2 uses this proof for every sample because the calculation depends only on the prior proof.':'The first four digits must be 0000. The next step uses the first valid proof, 533.')+'</p>'),true))
+ }
+ if(step===4)put(panel('Block 1','Genesis',list({index:1,data:'Genesis Block',proof:1,previous_hash:0})+pad('<p>SHA-256 of the serialized genesis block</p>'+pre(s.prev))),panel('Block 2','Linked',list({index:2,timestamp:s.time,data:hex(s.data).slice(0,32)+'…',proof:533,previous_hash:s.prev,signature:hex((await s.check(0)).signature).slice(0,32)+'…'}),true))
+ if(step===5)put(panel('Tamper test','Block 2',pad(`<label for="test">Choose a change</label><br><select id="test" style="margin:10px 0;width:100%" onchange="mode=+this.value;render();$('test').focus()">${['Original block','Flip one ciphertext bit','Flip one signature bit'].map((t,i)=>'<option '+(i===mode?'selected':'')+' value="'+i+'">'+t+'</option>').join('')}</select><p>First 16 bytes of ciphertext</p>${pre(cipher.slice(0,32))}<p>First 16 bytes of signature</p>${pre(hex(signature).slice(0,32))}`)),panel('Verification','ECDSA',list({'Signed text':'Authorised','Signature':valid?'Passed':'Failed','Decryption':!valid?'Skipped':recovered?'Passed':'Failed'})+pad('<p>'+['Both checks pass. Try changing the ciphertext to see which check catches it.','The signature still passes because the signed word stayed the same. AES-GCM rejects the modified bytes.','The signature is invalid. The verification loop skips decryption.'][mode]+'</p>'),true))
+ if(step===6)put(recovered?panel('Restored row','Decrypted',list(Object.fromEntries(recovered.split('\n').map(l=>[l.split(' ')[0],l.slice(14)])))):panel('Record withheld','Test active',pad('<p>'+(valid?'The encrypted data changed.':'The signature failed verification.')+'</p><br><button onclick="mode=0;render()">Restore original block</button>')),panel('Reconstruction',recovered?'1 row':'0 rows',list({'Genesis':'Skipped','Fields':recovered?7:0,'Exact match':recovered===s.plain?'Yes':'Unavailable'})+pad('<p>This demo keeps the verification check in place. The notebook’s final reconstruction loop independently tries to decrypt every non-genesis block.</p>'),true))
+}
+const snippets=["df = pd.read_csv(\"drugs.csv\")\nprint(len(df))\ndf.sample(10)", "# Generate a signing (private) key and its verifying (public) key\nsk = ecdsa.SigningKey.generate(curve=ecdsa.SECP256k1)\nvk = sk.get_verifying_key()\n\n# Private key as hex string (used as password for cryptocode)\nprivate_key = sk.to_string().hex()\n\n# Public key in a printable form (optional, if you want to store/share it)\npublic_key_bytes = vk.to_string()\npublic_key_b64 = base64.b64encode(public_key_bytes).decode()\n\n", "for i in range(len(df)):\n    # convert row to text\n    text = df.iloc[i].to_string()\n\n    # encrypt with private_key string (as you already had)\n    data = cryptocode.encrypt(text, private_key)\n\n", "def proof_of_work(self, previous_proof):\n        new_proof = 1\n        check_proof = False\n        while check_proof is False:\n            hash_operation = hashlib.sha256(\n                str(new_proof ** 2 - previous_proof ** 2).encode()\n            ).hexdigest()\n\n            if hash_operation[:4] == '0000':\n                check_proof = True\n            else:\n                new_proof += 1\n        return new_proof", "class Blockchain:\n    def __init__(self):\n        self.chain = []\n        # Genesis block (not encrypted)\n        self.create_blockchain(data='Genesis Block', proof=1, previous_hash='0')\n\n    # Adding a block\n    def create_blockchain(self, data, proof, previous_hash):\n        # sign a fixed message that represents \"authorised writer\"\n        signature_bytes = sk.sign(b\"Authorised\")\n\n        block = {\n            'index': len(self.chain) + 1,\n            'timestamp': str(datetime.datetime.now()),\n            'data': str(data),                 # data may already be encrypted\n            'proof': proof,\n            'previous_hash': previous_hash,\n            'signature': signature_bytes.hex() # store signature as hex string\n        }\n        self.chain.append(block)\n        return block\n\n    def get_previous_block(self):\n        last_block = self.chain[-1]\n        return last_block\n\n\n    def hash(self, block):\n        encoded_block = json.dumps(block, sort_keys=True).encode()\n        return hashlib.sha256(encoded_block).hexdigest()\n\nfor i in range(len(df)):\n    # convert row to text\n    text = df.iloc[i].to_string()\n\n    # encrypt with private_key string (as you already had)\n    data = cryptocode.encrypt(text, private_key)\n\n    previous_block = blockchain.get_previous_block()\n    previous_proof = previous_block['proof']\n    proof = blockchain.proof_of_work(previous_proof)\n    previous_hash = blockchain.hash(previous_block)\n\n    block = blockchain.create_blockchain(data, proof, previous_hash)", "from ecdsa import BadSignatureError\n\nprint(\"Length of Blockchain: \", len(blockchain.chain))\n\nfor i, block in enumerate(blockchain.chain):\n    sig_hex = block['signature']          # hex string from block\n    sig_bytes = bytes.fromhex(sig_hex)    # convert back to bytes\n\n    # verify the signature with the public key\n    try:\n        vk.verify(sig_bytes, b\"Authorised\")    # <- main authentication check\n        valid_sig = True\n    except BadSignatureError:\n        valid_sig = False\n\n    print(\"\\nBlock\", i, \":\")\n    print(\"  Signature valid:\", valid_sig)\n    print(\"  Index:          \", block['index'])\n    print(\"  Timestamp:      \", block['timestamp'])\n\n    # For the genesis block, data is plain text (\"Genesis Block\"), not encrypted.\n    if block['index'] == 1:\n        decrypted = block['data']\n    else:\n        # only try to decrypt if signature is valid\n        if valid_sig:\n            decrypted = cryptocode.decrypt(block['data'], private_key)\n        else:\n            decrypted = \"[INVALID SIGNATURE - DATA NOT DECRYPTED]\"\n\n    print(\"  Data:           \", decrypted)\n    print(\"  Proof:          \", block['proof'])\n    print(\"  Previous Hash:  \", block['previous_hash'])", "rows = []\n\nfor block in blockchain.chain:\n    # skip genesis block\n    if block['index'] == 1:\n        continue\n\n    # decrypt data\n    decrypted = cryptocode.decrypt(block['data'], private_key)\n\n    if decrypted is None:\n        print(\"Warning: Block\", block['index'], \"failed to decrypt. Skipping.\")\n        continue\n\n    # convert the multi-line string back into a dictionary\n    row_dict = {}\n    for line in decrypted.split(\"\\n\"):\n        if line.strip() == \"\":\n            continue\n        key, value = line.split(maxsplit=1)\n        row_dict[key] = value.strip()\n\n    rows.append(row_dict)\n\n# build dataframe\nreconstructed_df = pd.DataFrame(rows)\nreconstructed_df"]
+function secondary(){
+ $('other').innerHTML=view===1?`<div class="intro"><h1>Pipeline in Python</h1><p>Selected code from the project notebook, grouped by walkthrough step. The browser runs a JavaScript adaptation with Web Crypto and JSON serialization.</p></div>
+ ${steps.map((s,i)=>`<details class="box" ${i===step?'open':''}><summary>${i+1}. ${s[1]}</summary>${pre(snippets[i])}<button onclick="step=${i};show(0)">Explore this step</button></details>`).join('')}
+ <a class="box" href="https://github.com/rishika1099/Blockchain-Secure-Data-Storage/blob/305a1429d57a51268be32a8ae8f167a59b6fac1f/Blockchain_for_Secure_Data_Storage.ipynb" target="_blank" rel="noopener">Open notebook on GitHub ↗</a><br>`:
+ `<div class="intro"><h1>Sample data</h1><p>Three fictional reviews use the seven columns shown in the notebook’s drugs.csv sample. Selecting a row starts a new session.</p></div>
+ <div class="box scroll"><table><thead><tr>${fields.map(k=>'<th>'+k+'</th>').join('')}<th>Session</th></tr></thead><tbody>${samples.map((r,i)=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'<td><button onclick="index='+i+';view=0;restart()">Use row</button></td></tr>').join('')}</tbody></table></div>`
+}
+$('record').innerHTML=samples.map((r,i)=>`<option value="${i}">${r[1]} · #${r[0]}</option>`).join('')
+$('record').onchange=e=>{index=+e.target.value;restart()}
+$('theme').onclick=()=>document.body.classList.toggle('dark')
+$('reset').onclick=restart
+$('back').onclick=()=>go(step-1)
+$('next').onclick=()=>step===6?restart():go(step+1)
+$('rail').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.step);$("rail").querySelector(".active").focus({preventScroll:true})}}
+$('source').onclick=()=>{show(1);document.querySelector('details[open]').scrollIntoView({block:'nearest'})}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(+b.dataset.view))
+document.onkeydown=e=>{if(view||e.target.matches('select,input')||e.altKey||e.metaKey||e.ctrlKey)return
+if(e.key==='ArrowRight'&&step<6)go(step+1)
+if(e.key==='ArrowLeft'&&step)go(step-1)}
+restart()
+</script></body></html>
